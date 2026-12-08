@@ -1,0 +1,16 @@
+# Regenerable: embeddings, teacher scores, checkpoints, trained models, smoke runs
+work/
+# Python and tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# Model weights and data, wherever they land
+*.safetensors
+*.bin
+*.pt
+*.npy
+*.parquet
+*.arrow
+.DS_Store
