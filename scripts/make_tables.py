@@ -1,5 +1,6 @@
 """Stage 6: write the README tables from results/*.json, so the README cannot drift from what was measured."""
 
+import json
 import re
 
 from rmd import config
@@ -8,8 +9,16 @@ from rmd.data import DATASET_NAME
 FRACTIONS = (0.25, 0.5, 1.0)
 
 
-def name(fraction: float) -> str:
-    return f"student-f{int(fraction * 100):03d}"
+VARIANT_EPOCHS = config.VARIANT_EPOCHS
+trained_runs, main_run = config.trained_runs, config.main_run
+
+
+def name(fraction: float, epochs: int = config.EPOCHS) -> str:
+    return config.run_name(fraction, epochs)
+
+
+def epochs_label(epochs: int) -> str:
+    return f"{epochs} epoch" + ("" if epochs == 1 else "s")
 
 
 def pct(x: float) -> str:
@@ -23,43 +32,70 @@ def table(header: list[str], align: list[str], rows: list[list[str]]) -> str:
 
 def results_table() -> str:
     before = config.read_result("before")["test"]
-    after = config.read_result(f"after_{name(1.0)}")["test"]
     ref = config.read_result("reference")
+    speed = config.read_result("speed")
+    timed = speed["one_at_a_time"]
     depth = ref["rerank_depth"]
-    systems = [
-        ("Student before training (bge-small-en-v1.5)", before["metrics"], before["one_at_a_time"]),
-        ("Student after distillation", after["metrics"], after["one_at_a_time"]),
+    systems = [("Student before training (bge-small-en-v1.5)", before["metrics"], timed["before"])]
+    for run, epochs in trained_runs():
+        after = config.read_result(f"after_{run}")["test"]
+        is_main = run == speed["trained_run"]
+        mark = ", picked on dev" if is_main and len(trained_runs()) > 1 else ""
+        systems.append(
+            (
+                f"Student after distillation ({epochs_label(epochs)}{mark})",
+                after["metrics"],
+                timed["after"] if is_main else None,
+            )
+        )
+    systems.append(
         (
             f"Reference: untrained student, then the teacher reranks its top {depth}",
             ref["test"]["metrics"],
-            ref["test"]["one_at_a_time"],
-        ),
-    ]
-    rows = [
-        [
-            label,
-            pct(m["ndcg@10"]),
-            pct(m["mrr@10"]),
-            pct(m["recall@100"]),
-            f"{t['queries_per_second']:.1f}",
-            f"{t['median_ms']:.0f}",
-        ]
-        for label, m, t in systems
-    ]
+            timed["reference"],
+        )
+    )
+    rows = []
+    for label, m, t in systems:
+        speed_cells = (
+            [f"{t['queries_per_second']:.2f}", f"{t['median_ms']:.0f}"] if t else ["not timed (same model size)", ""]
+        )
+        rows.append([label, pct(m["ndcg@10"]), pct(m["mrr@10"]), pct(m["recall@100"]), *speed_cells])
     body = table(
         ["System", "nDCG@10 (%)", "MRR@10 (%)", "Recall@100 (%)", "Queries per second", "Median latency (ms)"],
         ["---", "---:", "---:", "---:", "---:", "---:"],
         rows,
     )
     note = (
-        f"Measured on the {before['metrics']['queries']} {DATASET_NAME} test queries and their human relevance "
-        f"labels, retrieving from all {before['corpus_docs']:,} abstracts. Speed is one query at a time, with the "
-        f"corpus already encoded: {before['one_at_a_time']['queries_timed']} test queries for the student rows and "
-        f"{ref['test']['one_at_a_time']['queries_timed']} for the reference row, on a laptop GPU shared with other "
-        f"jobs, so treat the speeds as a ratio rather than absolute figures. Recall@100 is the same for the first and "
-        f"third rows because reranking only reorders the same {depth} abstracts."
+        f"Quality is measured on all {before['metrics']['queries']} {DATASET_NAME} test queries and their human "
+        f"relevance labels, retrieving from all {before['corpus_docs']:,} abstracts. Speed is one query at a time with "
+        f"the corpus already encoded, the systems interleaved query by query so they share the same conditions: "
+        f"{timed['before']['queries_timed']} test queries for the students and {timed['reference']['queries_timed']} "
+        f"for the reference, on a laptop GPU shared with other jobs, so the ratio between rows means more than the "
+        f"absolute figures. Recall@100 is the same for the untrained student and the reference because reranking only "
+        f"reorders the same {depth} abstracts. Which trained student the headline reports was decided by dev "
+        f"nDCG@10, not by these test figures."
     )
-    return body + "\n\n" + note
+    return body + "\n\n" + note + repeat_note()
+
+
+def repeat_note() -> str:
+    """Compare with the first full run, kept in results/first_run/, as a measure of run-to-run variation."""
+    first = config.RESULTS / "first_run"
+    parts = []
+    for run, epochs in trained_runs():
+        path = first / f"after_{run}.json"
+        if path.exists():
+            old = json.loads(path.read_text())["test"]["metrics"]["ndcg@10"]
+            new = config.read_result(f"after_{run}")["test"]["metrics"]["ndcg@10"]
+            parts.append(f"{pct(old)}% against {pct(new)}% for {epochs_label(epochs)}")
+    if not parts:
+        return ""
+    return (
+        " An earlier full run of the same training, identical except that it held all activations in memory instead "
+        f"of recomputing them (files in `results/first_run/`), gave test nDCG@10 of {' and '.join(parts)}, with the "
+        "same seed. Treat differences of that size between rows as noise."
+    )
 
 
 def teacher_table() -> str:
@@ -133,7 +169,7 @@ def setup_table() -> str:
     data = config.read_result("data")
     mining = config.read_result("mining")
     ref = config.read_result("reference")
-    train = config.read_result(f"train_{name(1.0)}")
+    train = config.read_result(f"train_{main_run()}")
     k = mining["candidates_per_source"]
     rows = [
         ["Corpus", f"{data['corpus_passages']:,} abstracts"],
@@ -162,7 +198,7 @@ def setup_table() -> str:
         ],
         [
             "Student training",
-            f"{train['steps']} steps, batch {train['batch_size']}, {train['epochs']} epoch(s), "
+            f"{train['steps']} steps, batch {train['batch_size']}, {epochs_label(train['epochs'])}, "
             f"{train['train_seconds'] / 60:.1f} minutes",
         ],
         [
@@ -175,16 +211,17 @@ def setup_table() -> str:
 
 def headline() -> str:
     before = config.read_result("before")["test"]
-    after = config.read_result(f"after_{name(1.0)}")["test"]
+    after = config.read_result(f"after_{main_run()}")["test"]
     ref = config.read_result("reference")["test"]
-    speed = after["one_at_a_time"]["queries_per_second"] / ref["one_at_a_time"]["queries_per_second"]
+    timed = config.read_result("speed")["one_at_a_time"]
+    ratio = timed["after"]["queries_per_second"] / timed["reference"]["queries_per_second"]
     return (
         f"On the {before['metrics']['queries']} human-labelled {DATASET_NAME} test queries, nDCG@10 went from "
         f"{pct(before['metrics']['ndcg@10'])}% before distillation to {pct(after['metrics']['ndcg@10'])}% after, "
         f"against {pct(ref['metrics']['ndcg@10'])}% for the untrained student with the teacher reranking its top 100. "
-        f"The distilled student answers {after['one_at_a_time']['queries_per_second']:.0f} queries per second one at "
-        f"a time, about {speed:.0f} times the {ref['one_at_a_time']['queries_per_second']:.2f} queries per second of "
-        f"the pipeline that runs the teacher on every search."
+        f"The distilled student answers {timed['after']['queries_per_second']:.1f} queries per second one at a time, "
+        f"about {ratio:.0f} times the {timed['reference']['queries_per_second']:.2f} queries per second of the "
+        f"pipeline that runs the teacher on every search, measured side by side on the same machine."
     )
 
 
@@ -198,6 +235,10 @@ def timing() -> str:
     for f in FRACTIONS:
         share = f"{int(f * 100)}%"
         stages += [(f"Train on {share}", f"train_{name(f)}"), (f"Evaluate {share}", f"after_{name(f)}")]
+    variant = epochs_label(VARIANT_EPOCHS)
+    stages += [(f"Train on 100%, {variant}", f"train_{name(1.0, VARIANT_EPOCHS)}")]
+    stages += [(f"Evaluate 100%, {variant}", f"after_{name(1.0, VARIANT_EPOCHS)}")]
+    stages += [("Speed, interleaved", "speed")]
     rows, total, peaks = [], 0.0, []
     for label, key in stages:
         try:

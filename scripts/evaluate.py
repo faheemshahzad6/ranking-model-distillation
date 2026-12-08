@@ -13,14 +13,15 @@ from rmd.retrieval import load_student
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fraction", type=float, default=1.0)
+    parser.add_argument("--epochs", type=int, default=config.EPOCHS)
     args = parser.parse_args()
     watch = config.Stopwatch()
-    name = f"student-f{int(args.fraction * 100):03d}"
+    name = config.run_name(args.fraction, args.epochs)
 
     data = load_data()
     splits = load_splits()
     model = load_student(str(config.WORK / "models" / name))
-    result = {"model": name, "fraction": args.fraction}
+    result = {"model": name, "fraction": args.fraction, "epochs": args.epochs}
     corpus = None
     for split in ("dev", "test"):
         measured = evaluate_student(model, data, splits[split], data.qrels[split], corpus=corpus)

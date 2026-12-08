@@ -31,6 +31,27 @@ BATCH_SIZE = 32
 LEARNING_RATE = 3e-5
 
 
+def run_name(fraction: float, epochs: int = EPOCHS) -> str:
+    """student-f100 for the main setting; a different epoch count adds a suffix, as in student-f100-e2."""
+    suffix = "" if epochs == EPOCHS else f"-e{epochs}"
+    return f"student-f{int(fraction * 100):03d}{suffix}"
+
+
+VARIANT_EPOCHS = 2  # the one variation tried: two epochs instead of one on all training queries
+
+
+def trained_runs() -> list[tuple[str, int]]:
+    """Full-data runs that have been evaluated: the main setting and the variation."""
+    return [
+        (run_name(1.0, e), e) for e in (EPOCHS, VARIANT_EPOCHS) if (RESULTS / f"after_{run_name(1.0, e)}.json").exists()
+    ]
+
+
+def main_run() -> str:
+    """The run the headline reports, picked by dev nDCG@10 so the test set plays no part in the choice."""
+    return max(trained_runs(), key=lambda r: read_result(f"after_{r[0]}")["dev"]["metrics"]["ndcg@10"])[0]
+
+
 def write_result(name: str, payload: dict) -> Path:
     RESULTS.mkdir(exist_ok=True)
     path = RESULTS / f"{name}.json"

@@ -28,6 +28,7 @@ def build_dataset(rows: list[dict], data) -> Dataset:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fraction", type=float, default=1.0)
+    parser.add_argument("--epochs", type=int, default=config.EPOCHS)
     args = parser.parse_args()
     watch = config.Stopwatch()
     gpu = config.GpuMemoryPeak()
@@ -45,11 +46,11 @@ def main() -> None:
         student_temperature=config.STUDENT_TEMPERATURE,
         teacher_temperature=config.TEACHER_TEMPERATURE,
     )
-    name = f"student-f{int(args.fraction * 100):03d}"
+    name = config.run_name(args.fraction, args.epochs)
     out = config.WORK / "models" / name
     training_args = SentenceTransformerTrainingArguments(
         output_dir=str(config.WORK / "checkpoints" / name),
-        num_train_epochs=config.EPOCHS,
+        num_train_epochs=args.epochs,
         per_device_train_batch_size=config.BATCH_SIZE,
         learning_rate=config.LEARNING_RATE,
         warmup_steps=0.1,
@@ -62,6 +63,8 @@ def main() -> None:
         save_strategy="no",
         report_to="none",
         dataloader_num_workers=0,
+        # Recompute activations in the backward pass: same gradients, about 8 GB instead of about 46 GB held.
+        gradient_checkpointing=True,
     )
     trainer = SentenceTransformerTrainer(model=model, args=training_args, train_dataset=dataset, loss=loss)
     output = trainer.train()
@@ -77,11 +80,12 @@ def main() -> None:
             "train_queries": len(keep),
             "training_lists": len(rows),
             "query_passage_pairs": len(rows) * config.LIST_SIZE,
-            "epochs": config.EPOCHS,
+            "epochs": args.epochs,
             "batch_size": config.BATCH_SIZE,
             "learning_rate": config.LEARNING_RATE,
             "student_temperature": config.STUDENT_TEMPERATURE,
             "teacher_temperature": config.TEACHER_TEMPERATURE,
+            "gradient_checkpointing": True,
             "steps": output.global_step,
             "train_seconds": round(output.metrics["train_runtime"], 1),
             "loss_curve": losses,
