@@ -1,0 +1,56 @@
+{
+  "batch_size": 32,
+  "epochs": 2,
+  "fraction": 1.0,
+  "learning_rate": 3e-05,
+  "loss_curve": [
+    {
+      "loss": 0.15442,
+      "step": 10
+    },
+    {
+      "loss": 0.11538,
+      "step": 20
+    },
+    {
+      "loss": 0.09744,
+      "step": 30
+    },
+    {
+      "loss": 0.09688,
+      "step": 40
+    },
+    {
+      "loss": 0.08322,
+      "step": 50
+    },
+    {
+      "loss": 0.0749,
+      "step": 60
+    },
+    {
+      "loss": 0.07311,
+      "step": 70
+    },
+    {
+      "loss": 0.07375,
+      "step": 80
+    },
+    {
+      "loss": 0.06852,
+      "step": 90
+    }
+  ],
+  "peak_gpu_memory_gb": 50.88,
+  "peak_rss_gb": 0.82,
+  "query_passage_pairs": 11328,
+  "seconds": 716.5,
+  "steps": 90,
+  "student": "BAAI/bge-small-en-v1.5",
+  "student_temperature": 0.05,
+  "teacher": "Alibaba-NLP/gte-reranker-modernbert-base",
+  "teacher_temperature": 1.0,
+  "train_queries": 708,
+  "train_seconds": 704.5,
+  "training_lists": 1416
+}

@@ -1,0 +1,42 @@
+{
+  "dev": {
+    "batched_queries_per_second": 1863.6,
+    "corpus_docs": 5183,
+    "corpus_docs_per_second": 421.8,
+    "corpus_encode_seconds": 12.3,
+    "metrics": {
+      "mrr@10": 0.7386468253968255,
+      "ndcg@10": 0.7735095086811437,
+      "queries": 100,
+      "recall@100": 0.97
+    },
+    "one_at_a_time": {
+      "median_ms": 7.19,
+      "p95_ms": 8.55,
+      "queries_per_second": 135.35,
+      "queries_timed": 100
+    }
+  },
+  "epochs": 2,
+  "fraction": 1.0,
+  "model": "student-f100-e2",
+  "seconds": 26.3,
+  "test": {
+    "batched_queries_per_second": 2378.1,
+    "corpus_docs": 5183,
+    "corpus_docs_per_second": 421.8,
+    "corpus_encode_seconds": 12.3,
+    "metrics": {
+      "mrr@10": 0.6885449735449738,
+      "ndcg@10": 0.7169740388365476,
+      "queries": 300,
+      "recall@100": 0.935
+    },
+    "one_at_a_time": {
+      "median_ms": 7.35,
+      "p95_ms": 8.69,
+      "queries_per_second": 123.91,
+      "queries_timed": 100
+    }
+  }
+}

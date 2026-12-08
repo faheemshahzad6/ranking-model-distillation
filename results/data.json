@@ -1,0 +1,12 @@
+{
+  "corpus_passages": 5183,
+  "dataset": "SciFact (BeIR/scifact, BeIR/scifact-qrels)",
+  "dev_queries": 100,
+  "seconds": 13.9,
+  "smoke": false,
+  "test_queries": 300,
+  "test_relevance_labels": 339,
+  "train_labels_used": false,
+  "train_queries": 708,
+  "train_queries_dropped_for_overlap": 1
+}

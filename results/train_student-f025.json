@@ -1,0 +1,25 @@
+{
+  "batch_size": 32,
+  "epochs": 1,
+  "fraction": 0.25,
+  "gradient_checkpointing": true,
+  "learning_rate": 3e-05,
+  "loss_curve": [
+    {
+      "loss": 0.14704,
+      "step": 10
+    }
+  ],
+  "peak_gpu_memory_gb": 8.75,
+  "peak_rss_gb": 0.96,
+  "query_passage_pairs": 2832,
+  "seconds": 55.2,
+  "steps": 12,
+  "student": "BAAI/bge-small-en-v1.5",
+  "student_temperature": 0.05,
+  "teacher": "Alibaba-NLP/gte-reranker-modernbert-base",
+  "teacher_temperature": 1.0,
+  "train_queries": 177,
+  "train_seconds": 42.5,
+  "training_lists": 354
+}

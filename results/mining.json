@@ -1,0 +1,17 @@
+{
+  "candidates_per_source": 10,
+  "list_size": 8,
+  "lists_skipped_too_few_candidates": 0,
+  "mean_candidates_per_query": 16.3,
+  "mean_teacher_score_spread_in_list": 2.05,
+  "peak_gpu_memory_gb": 2.21,
+  "peak_rss_gb": 1.64,
+  "retrieval_seconds": 58.1,
+  "seconds": 616.7,
+  "teacher": "Alibaba-NLP/gte-reranker-modernbert-base",
+  "teacher_pairs_per_second": 20.7,
+  "teacher_pairs_scored": 11524,
+  "teacher_seconds": 556.7,
+  "train_queries": 708,
+  "training_lists": 1416
+}

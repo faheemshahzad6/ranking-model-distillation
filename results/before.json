@@ -1,0 +1,40 @@
+{
+  "dev": {
+    "batched_queries_per_second": 562.2,
+    "corpus_docs": 5183,
+    "corpus_docs_per_second": 134.4,
+    "corpus_encode_seconds": 38.6,
+    "metrics": {
+      "mrr@10": 0.7247500000000001,
+      "ndcg@10": 0.7452934747294919,
+      "queries": 100,
+      "recall@100": 0.96
+    },
+    "one_at_a_time": {
+      "median_ms": 45.09,
+      "p95_ms": 62.42,
+      "queries_per_second": 21.27,
+      "queries_timed": 100
+    }
+  },
+  "model": "BAAI/bge-small-en-v1.5",
+  "seconds": 64.2,
+  "test": {
+    "batched_queries_per_second": 480.0,
+    "corpus_docs": 5183,
+    "corpus_docs_per_second": 134.4,
+    "corpus_encode_seconds": 38.6,
+    "metrics": {
+      "mrr@10": 0.6669179894179894,
+      "ndcg@10": 0.7005040179184695,
+      "queries": 300,
+      "recall@100": 0.95
+    },
+    "one_at_a_time": {
+      "median_ms": 45.75,
+      "p95_ms": 65.82,
+      "queries_per_second": 21.18,
+      "queries_timed": 100
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "chosen": "Alibaba-NLP/gte-reranker-modernbert-base",
+  "depth": 20,
+  "dev_queries": 100,
+  "min_gain": 0.01,
+  "min_pairs_per_second": 10.0,
+  "seconds": 932.6,
+  "student_only": {
+    "mrr@10": 0.7247500000000001,
+    "ndcg@10": 0.7452934747294919,
+    "queries": 100,
+    "recall@100": 0.895
+  },
+  "teachers": {
+    "Alibaba-NLP/gte-reranker-modernbert-base": {
+      "metrics": {
+        "mrr@10": 0.7515396825396827,
+        "ndcg@10": 0.7776927578120229,
+        "queries": 100,
+        "recall@100": 0.895
+      },
+      "pairs_per_second": 11.9
+    },
+    "BAAI/bge-reranker-base": {
+      "metrics": {
+        "mrr@10": 0.7259444444444445,
+        "ndcg@10": 0.7515637054486431,
+        "queries": 100,
+        "recall@100": 0.895
+      },
+      "pairs_per_second": 20.4
+    },
+    "BAAI/bge-reranker-v2-m3": {
+      "metrics": {
+        "mrr@10": 0.7584523809523812,
+        "ndcg@10": 0.7775222970602804,
+        "queries": 100,
+        "recall@100": 0.895
+      },
+      "pairs_per_second": 10.5
+    },
+    "mixedbread-ai/mxbai-rerank-base-v2": {
+      "metrics": {
+        "mrr@10": 0.7614444444444446,
+        "ndcg@10": 0.7844168362296172,
+        "queries": 100,
+        "recall@100": 0.895
+      },
+      "pairs_per_second": 5.2
+    }
+  }
+}
