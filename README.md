@@ -1,5 +1,7 @@
 # Ranking model distillation
 
+Built and measured by [Coreferent](https://www.coreferent.com): how much a small search model gains from copying a large judge model, and how much faster it answers. Write-up: [coreferent.com/work/ranking-model-distillation](https://www.coreferent.com/work/ranking-model-distillation). Every result we have measured: [coreferent.com/results](https://www.coreferent.com/results).
+
 This repository shows the teacher and student pattern for search ranking. A large cross-encoder reranker (the
 teacher) reads each query together with each candidate document and judges how relevant it is. A small embedding
 model (the student) is then trained to copy those judgements, so that search quality rises without paying for the
